@@ -1,0 +1,18 @@
+{
+  "name": "gandum-os",
+  "version": "0.1.0",
+  "description": "Gandum OS — the operating system for Gandum Village Conscious Hotel",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0"
+  }
+}

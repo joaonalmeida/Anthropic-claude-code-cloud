@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> · Gandum OS</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">🌱 Gandum<span>OS</span></a>
+    <nav>
+      <% const links = [
+        ['/', 'Dashboard'],
+        ['/housekeeping', 'Housekeeping'],
+        ['/tasks', 'Tasks'],
+        ['/staff', 'Staff'],
+      ]; %>
+      <% links.forEach(([href, label]) => {
+           const active = href === '/' ? currentPath === '/' : currentPath.startsWith(href); %>
+        <a href="<%= href %>" class="<%= active ? 'active' : '' %>"><%= label %></a>
+      <% }); %>
+    </nav>
+  </header>
+  <main>

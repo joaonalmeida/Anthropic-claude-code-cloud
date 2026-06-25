@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1>Tasks</h1>
+  <p class="muted">Maintenance, housekeeping follow-ups, and everything else.</p>
+</div>
+
+<details class="add-box">
+  <summary>+ New task</summary>
+  <form method="POST" action="/tasks" class="stack-form">
+    <input name="title" placeholder="What needs doing? *" required />
+    <textarea name="detail" placeholder="Details (optional)" rows="2"></textarea>
+    <div class="row-form">
+      <select name="type">
+        <% types.forEach(t => { %><option value="<%= t %>"><%= t %></option><% }); %>
+      </select>
+      <select name="priority">
+        <% priorities.forEach(p => { %><option value="<%= p %>" <%= p==='normal'?'selected':'' %>><%= p %></option><% }); %>
+      </select>
+      <select name="room_id">
+        <option value="">— no room —</option>
+        <% rooms.forEach(r => { %><option value="<%= r.id %>">Room <%= r.number %></option><% }); %>
+      </select>
+      <select name="assigned_to">
+        <option value="">— unassigned —</option>
+        <% staff.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }); %>
+      </select>
+      <input name="due" type="date" title="Due date" />
+      <button type="submit">Add task</button>
+    </div>
+  </form>
+</details>
+
+<div class="filters">
+  <a href="/tasks?status=active" class="<%= filter==='active'?'active':'' %>">Active</a>
+  <a href="/tasks?status=done" class="<%= filter==='done'?'active':'' %>">Done</a>
+  <a href="/tasks?status=all" class="<%= filter==='all'?'active':'' %>">All</a>
+</div>
+
+<% if (tasks.length === 0) { %>
+  <p class="muted">No tasks here.</p>
+<% } else { %>
+<table class="tasks">
+  <tbody>
+    <% tasks.forEach(t => { %>
+      <tr class="task-row status-<%= t.status %>">
+        <td>
+          <span class="badge prio-<%= t.priority %>"><%= t.priority %></span>
+        </td>
+        <td>
+          <strong class="<%= t.status==='done'?'done-text':'' %>"><%= t.title %></strong>
+          <% if (t.detail) { %><div class="muted small"><%= t.detail %></div><% } %>
+          <div class="muted small">
+            <%= t.type %><% if (t.room_number) { %> · Room <%= t.room_number %><% } %><% if (t.assignee) { %> · <%= t.assignee %><% } %><% if (t.due) { %> · due <%= t.due %><% } %>
+          </div>
+        </td>
+        <td class="task-actions">
+          <form method="POST" action="/tasks/<%= t.id %>/status">
+            <select name="status" onchange="this.form.submit()">
+              <option value="open" <%= t.status==='open'?'selected':'' %>>open</option>
+              <option value="in_progress" <%= t.status==='in_progress'?'selected':'' %>>in progress</option>
+              <option value="done" <%= t.status==='done'?'selected':'' %>>done</option>
+            </select>
+          </form>
+          <form method="POST" action="/tasks/<%= t.id %>/delete" onsubmit="return confirm('Delete this task?')">
+            <button type="submit" class="link-danger">delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
+
+<%- include('partials/footer') %>

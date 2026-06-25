@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <h1>Housekeeping</h1>
+  <p class="muted">Track room status and assign rooms to staff.</p>
+</div>
+
+<details class="add-box">
+  <summary>+ Add room</summary>
+  <form method="POST" action="/housekeeping/rooms" class="row-form">
+    <input name="number" placeholder="Room number *" required />
+    <input name="name" placeholder="Name (e.g. Garden Suite)" />
+    <input name="capacity" type="number" min="1" value="2" title="Capacity" />
+    <button type="submit">Add room</button>
+  </form>
+</details>
+
+<% if (rooms.length === 0) { %>
+  <p class="muted">No rooms yet. Add your first room above.</p>
+<% } else { %>
+<div class="room-grid">
+  <% rooms.forEach(r => { %>
+    <div class="room-card status-<%= r.hk_status %>">
+      <div class="room-top">
+        <strong>Room <%= r.number %></strong>
+        <span class="badge badge-<%= r.hk_status %>"><%= r.hk_status.replace('_',' ') %></span>
+      </div>
+      <% if (r.name) { %><div class="muted"><%= r.name %></div><% } %>
+      <form method="POST" action="/housekeeping/rooms/<%= r.id %>/status" class="room-form">
+        <select name="status">
+          <% statuses.forEach(s => { %>
+            <option value="<%= s %>" <%= r.hk_status === s ? 'selected' : '' %>><%= s.replace('_',' ') %></option>
+          <% }); %>
+        </select>
+        <select name="assigned_to">
+          <option value="">— unassigned —</option>
+          <% staff.forEach(st => { %>
+            <option value="<%= st.id %>" <%= r.assigned_to === st.id ? 'selected' : '' %>><%= st.name %></option>
+          <% }); %>
+        </select>
+        <button type="submit">Update</button>
+      </form>
+      <form method="POST" action="/housekeeping/rooms/<%= r.id %>/delete" onsubmit="return confirm('Delete room <%= r.number %>?')">
+        <button type="submit" class="link-danger">delete</button>
+      </form>
+    </div>
+  <% }); %>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>
