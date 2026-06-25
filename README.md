@@ -3,15 +3,25 @@
 The operating system for **Gandum Village Conscious Hotel** — a calm, simple web
 app to run day-to-day operations.
 
-This is **v0.1**, focused on **Operations & Staff**. It's built to grow into a
-full hotel OS over time (see the roadmap below).
+It is a **hub**: one screen that gathers what matters from the tools Gandum
+already uses, so you stop hopping between apps.
 
 ## What it does today
 
-- **🏠 Dashboard** — today at a glance: rooms to clean, open tasks, who's on shift.
-- **🛏️ Housekeeping** — a room board: clean / dirty / in progress / out of service, assignable to staff.
-- **🔧 Tasks** — maintenance, housekeeping follow-ups, and general to-dos with priority, room, assignee, due date.
-- **👥 Staff** — your team directory with manager/staff roles.
+- **🌳 Today (the hub)** — your morning screen, pulling live from connected tools:
+  - **Notion** — today's priorities from the daily log, your 8 departments, places & records.
+  - **Google Workspace** — today's calendar; flagged-email view ready.
+  - **Asana** — your open/overdue tasks.
+  - **On the books** — revenue & nights (from Clever, via your Notion daily log).
+  - Labeled **"Connect" slots** for HOST PMS (arrivals/departures) and UMAI/POS (restaurant), ready to light up once we add their keys.
+- **🛏️ Housekeeping**, **🔧 Tasks**, **👥 Staff** — simple built-in tools for anything not yet covered by a connected system.
+
+### How data gets in (two phases)
+
+1. **Refresh (now):** Claude reads your connected tools and writes a local
+   snapshot, `data/hub.json`. This file is **git-ignored** — your real numbers,
+   HR notes and guest data never get committed or uploaded.
+2. **Live (next):** each tool connects directly so the hub updates itself.
 
 ## Tech (chosen for simplicity)
 
@@ -47,15 +57,16 @@ data/                  the SQLite database (git-ignored)
 
 ## Roadmap
 
-Built so far: **Operations core** (dashboard, housekeeping, tasks, staff).
+Built so far: **the hub** (Today screen) connected to **Notion + Google + Asana**,
+plus a built-in **Housekeeping / Tasks / Staff** core.
 
 Next candidates, in rough order:
 
-1. **🗓️ Shifts UI** — schema is ready; add a weekly scheduling view.
-2. **✅ Checklists** — reusable daily routines (opening, closing, room turnover).
-3. **🔐 Login & roles** — manager vs. staff permissions.
-4. **🌱 Sustainability** — energy / water / waste tracking and reporting (the "conscious" layer).
-5. **🛎️ Reservations** — bookings calendar & guest records.
-6. **🧍 Guest portal** — self-service requests and info.
+1. **🛎️ HOST PMS** — arrivals/departures & live On-The-Books (needs an API key from the vendor).
+2. **🍽️ UMAI + POS** — restaurant covers and sales (needs keys).
+3. **⚡ Live updates** — move from manual refresh to tools updating the hub themselves.
+4. **🌐 Hosting** — put it online so you open it from a link on any device.
+5. **🔐 Login & roles** — manager vs. staff views.
+6. **🌱 Sustainability** — the "conscious" layer: energy / water / waste tracking.
 
 Tell me which to build next and we'll extend it.

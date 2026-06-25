@@ -2,7 +2,7 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import dashboard from "./routes/dashboard.js";
+import hub from "./routes/hub.js";
 import housekeeping from "./routes/housekeeping.js";
 import tasks from "./routes/tasks.js";
 import staff from "./routes/staff.js";
@@ -22,7 +22,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/", dashboard);
+app.use("/", hub);
 app.use("/housekeeping", housekeeping);
 app.use("/tasks", tasks);
 app.use("/staff", staff);

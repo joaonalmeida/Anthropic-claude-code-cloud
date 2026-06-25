@@ -2,5 +2,7 @@ node_modules/
 data/*.db
 data/*.db-shm
 data/*.db-wal
+# Real hotel data snapshot — never commit sensitive business info
+data/hub.json
 .DS_Store
 *.log

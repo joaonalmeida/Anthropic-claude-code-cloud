@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+
+<% if (!hub) { %>
+  <div class="page-head">
+    <h1>Welcome to Gandum OS 🌳</h1>
+    <p class="muted">Your hub is ready, but it hasn't been filled with live data yet.
+      Ask Claude to "refresh the hub" and your Notion, Google and Asana info will appear here.</p>
+  </div>
+<% } else { %>
+
+<div class="page-head">
+  <h1>Today at Gandum 🌳</h1>
+  <p class="muted"><%= hub.dateLabel %> · last refreshed <%= hub.refreshedLabel %></p>
+</div>
+
+<!-- Connected sources strip -->
+<section class="sources">
+  <% Object.entries(hub.connectors).forEach(([name, state]) => { %>
+    <span class="source source-<%= state %>">
+      <%= ({connected:'●',via_notion:'◐',pending:'○'})[state] || '○' %> <%= name %>
+    </span>
+  <% }); %>
+</section>
+
+<!-- Morning cards -->
+<section class="hub-grid">
+
+  <!-- Arrivals & departures (HOST PMS) -->
+  <div class="hub-card">
+    <h2>🛎️ Arrivals & departures</h2>
+    <% if (hub.arrivals) { %>
+      <p><strong><%= hub.arrivals.in %></strong> in · <strong><%= hub.arrivals.out %></strong> out</p>
+    <% } else { %>
+      <div class="slot">
+        <p class="muted">Live arrivals come from <strong>HOST PMS</strong>.</p>
+        <span class="chip">Connect HOST PMS →</span>
+      </div>
+    <% } %>
+    <% if (hub.onTheBooks) { %>
+      <div class="otb">
+        <div class="muted small">On the books · 2026</div>
+        <div><strong><%= hub.onTheBooks.revenue %></strong> · <%= hub.onTheBooks.nights %> nights</div>
+        <div class="muted small"><%= hub.onTheBooks.month.name %>: <%= hub.onTheBooks.month.revenue %> · <%= hub.onTheBooks.pickup %></div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Restaurant (UMAI / POS) -->
+  <div class="hub-card">
+    <h2>🍽️ Restaurant today</h2>
+    <% if (hub.restaurant) { %>
+      <p><strong><%= hub.restaurant.covers %></strong> covers booked</p>
+    <% } else { %>
+      <div class="slot">
+        <p class="muted">Live covers come from <strong>UMAI</strong>; sales from <strong>POS</strong>.</p>
+        <span class="chip">Connect UMAI →</span>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Tasks & daily log (Notion + Asana) -->
+  <div class="hub-card wide">
+    <h2>✅ Today's priorities <span class="muted small">· Notion daily log<%= hub.connectors.asana ? ' + Asana' : '' %></span></h2>
+    <% if (hub.actionItems && hub.actionItems.length) { %>
+      <ul class="list">
+        <% hub.actionItems.forEach(it => { %>
+          <li><span class="dot dot-<%= it.level %>"></span> <%= it.text %></li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p class="muted">No items pulled yet.</p>
+    <% } %>
+  </div>
+
+  <!-- Calendar & email (Google) -->
+  <div class="hub-card">
+    <h2>📅 Calendar & email</h2>
+    <% if (hub.calendar) { %>
+      <% if (hub.calendar.events && hub.calendar.events.length) { %>
+        <ul class="list">
+          <% hub.calendar.events.forEach(e => { %><li><strong><%= e.time %></strong> <%= e.title %></li><% }); %>
+        </ul>
+      <% } else { %>
+        <p class="muted"><%= hub.calendar.note || 'No events today.' %></p>
+      <% } %>
+    <% } %>
+    <% if (hub.email) { %><p class="muted small">✉️ <%= hub.email.note %></p><% } %>
+  </div>
+
+  <!-- Asana -->
+  <% if (hub.asana) { %>
+  <div class="hub-card">
+    <h2>📋 Asana <span class="muted small">· your plate</span></h2>
+    <p>
+      <strong><%= hub.asana.open %></strong> open
+      <% if (hub.asana.overdue) { %>· <span class="dot dot-attention"></span><strong><%= hub.asana.overdue %></strong> overdue<% } %>
+    </p>
+    <ul class="list">
+      <% hub.asana.top.forEach(t => { %>
+        <li class="small"><%= t.name %> <span class="muted">— <%= t.due %><%= t.project ? ' · ' + t.project : '' %></span></li>
+      <% }); %>
+    </ul>
+  </div>
+  <% } %>
+
+  <!-- Reviews -->
+  <% if (hub.reviews) { %>
+  <div class="hub-card">
+    <h2>⭐ Guest reviews</h2>
+    <p><strong><%= hub.reviews.new %></strong> new (<%= hub.reviews.rating %>)</p>
+    <p class="muted small"><%= hub.reviews.note %></p>
+  </div>
+  <% } %>
+
+</section>
+
+<!-- Automations status -->
+<% if (hub.automations && hub.automations.length) { %>
+<section class="card">
+  <h2>🤖 Your automations</h2>
+  <ul class="list">
+    <% hub.automations.forEach(a => { %>
+      <li><span class="dot dot-<%= a.status %>"></span> <strong><%= a.name %></strong> <span class="muted">— <%= a.detail %></span></li>
+    <% }); %>
+  </ul>
+</section>
+<% } %>
+
+<!-- The Gandum brain -->
+<% if (hub.departments && hub.departments.length) { %>
+<section>
+  <h2 class="section-title">🗂️ Your Gandum brain <span class="muted small">· opens in Notion</span></h2>
+  <div class="dept-grid">
+    <% hub.departments.forEach(d => { %>
+      <a class="dept" href="<%= d.url %>" target="_blank" rel="noopener">
+        <span class="dept-code"><%= d.code %></span>
+        <span class="dept-name"><%= d.name %></span>
+      </a>
+    <% }); %>
+  </div>
+  <% if (hub.links) { %>
+  <div class="brain-links">
+    <a href="<%= hub.links.places %>" target="_blank" rel="noopener">📍 Places</a>
+    <a href="<%= hub.links.records %>" target="_blank" rel="noopener">🗃️ Records</a>
+    <a href="<%= hub.links.dailyLog %>" target="_blank" rel="noopener">📓 Daily log</a>
+  </div>
+  <% } %>
+</section>
+<% } %>
+
+<% } %>
+
+<%- include('partials/footer') %>
