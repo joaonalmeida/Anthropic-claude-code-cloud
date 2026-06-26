@@ -1,0 +1,17 @@
+# Deploy recipe for Render (https://render.com).
+# Render reads this file automatically and sets the app up for you.
+# You only need to fill in two secret values in the Render dashboard:
+#   GANDUM_PASSWORD  — the password to open the app
+#   GANDUM_HUB_JSON  — your latest data snapshot (Claude gives you this text)
+services:
+  - type: web
+    name: gandum-os
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: GANDUM_PASSWORD
+        sync: false
+      - key: GANDUM_HUB_JSON
+        sync: false

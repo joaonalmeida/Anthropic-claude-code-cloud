@@ -2,6 +2,7 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+import { passwordGate } from "./auth.js";
 import hub from "./routes/hub.js";
 import housekeeping from "./routes/housekeeping.js";
 import tasks from "./routes/tasks.js";
@@ -13,6 +14,7 @@ const app = express();
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
+app.use(passwordGate); // ask for the shared password (when one is configured)
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 
