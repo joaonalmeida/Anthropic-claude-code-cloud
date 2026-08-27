@@ -1,0 +1,358 @@
+/* ---------------------------------------------------------------------------
+   Sistema — folha única.
+   A legenda do ficheiro original vive aqui: amarelo é para preencher,
+   azul a negrito é calculado, verde vem das Áreas.
+   Escuro por omissão porque isto abre-se de manhã e à noite.
+--------------------------------------------------------------------------- */
+
+:root {
+  --fundo: #12110f;
+  --papel: #1a1917;
+  --papel-alto: #232120;
+  --linha: #302d2a;
+  --texto: #e8e3d9;
+  --texto-fraco: #9a938a;
+  --texto-ténue: #6b655d;
+
+  --preencher: #c9a227;   /* amarelo — é para preencher */
+  --calculado: #7aa7d9;   /* azul — calculado, não escrever por cima */
+  --area: #7fae7a;        /* verde — vem das Áreas */
+  --alerta: #cc7452;
+  --bom: #7fae7a;
+
+  --raio: 12px;
+  --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  --seguro-cima: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --fundo: #f7f5f0;
+    --papel: #ffffff;
+    --papel-alto: #f0ede6;
+    --linha: #dcd6cb;
+    --texto: #23211e;
+    --texto-fraco: #6b655d;
+    --texto-ténue: #948d83;
+    --preencher: #9a7c10;
+    --calculado: #2f6ba8;
+    --area: #43713e;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* iOS faz zoom em qualquer campo com menos de 16px. */
+input, textarea, select, button { font: inherit; font-size: 16px; color: inherit; }
+
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0; }
+a { color: var(--calculado); }
+
+/* --- estrutura ----------------------------------------------------------- */
+
+.app { min-height: 100%; display: flex; flex-direction: column; }
+
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  padding: calc(var(--seguro-cima) + 14px) 16px 12px;
+  background: color-mix(in srgb, var(--fundo) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--linha);
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.cabecalho .sub { color: var(--texto-fraco); font-size: 0.85rem; }
+
+.conteudo {
+  flex: 1;
+  padding: 16px 16px calc(96px + var(--seguro-baixo));
+  max-width: 720px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.navegacao {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: color-mix(in srgb, var(--papel) 96%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--linha);
+  padding-bottom: var(--seguro-baixo);
+}
+.navegacao a {
+  padding: 10px 2px 12px; text-align: center; text-decoration: none;
+  color: var(--texto-ténue); font-size: 0.68rem; letter-spacing: 0.02em;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.navegacao a .icone { font-size: 1.15rem; line-height: 1; }
+.navegacao a.activo { color: var(--texto); }
+
+/* --- cartões ------------------------------------------------------------- */
+
+.cartao {
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cartao > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cartao > header .direita { color: var(--texto-ténue); font-size: 0.8rem; font-weight: 500; }
+
+.nota {
+  color: var(--texto-fraco); font-size: 0.82rem; line-height: 1.45;
+}
+.nota.aviso {
+  border-left: 2px solid var(--preencher);
+  padding-left: 10px;
+}
+.nota.leitura {
+  border-left: 2px solid var(--calculado);
+  padding-left: 10px;
+}
+
+/* --- campos -------------------------------------------------------------- */
+
+.campo { display: flex; flex-direction: column; gap: 5px; }
+.campo > label { font-size: 0.76rem; color: var(--texto-fraco); letter-spacing: 0.02em; }
+
+.campo input[type='text'],
+.campo input[type='email'],
+.campo input[type='number'],
+.campo input[type='date'],
+.campo input[type='time'],
+.campo textarea,
+.campo select {
+  width: 100%;
+  background: var(--papel-alto);
+  border: 1px solid var(--linha);
+  border-left: 2px solid var(--preencher);
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: var(--texto);
+  outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.campo select {
+  border-left-color: var(--area);
+  background-image: linear-gradient(45deg, transparent 50%, var(--texto-ténue) 50%),
+                    linear-gradient(135deg, var(--texto-ténue) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+.campo textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
+.campo :focus { border-color: var(--calculado); }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--texto-ténue); }
+
+.linha-campos { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.linha-campos.tres { grid-template-columns: 1fr 1fr 1fr; }
+
+/* --- interruptores e escolhas -------------------------------------------- */
+
+.interruptor {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px;
+  background: var(--papel-alto);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.interruptor .caixa {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  border: 1.5px solid var(--texto-ténue);
+  border-radius: 5px;
+  display: grid; place-items: center;
+  font-size: 0.75rem; color: var(--fundo);
+}
+.interruptor.ligado { border-color: color-mix(in srgb, var(--bom) 50%, var(--linha)); }
+.interruptor.ligado .caixa { background: var(--bom); border-color: var(--bom); }
+.interruptor .texto { font-size: 0.9rem; }
+.interruptor.pequeno { padding: 7px 9px; }
+.interruptor.pequeno .texto { font-size: 0.82rem; }
+
+.grelha-interruptores { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+
+.escolhas { display: flex; gap: 8px; flex-wrap: wrap; }
+.escolhas button {
+  background: var(--papel-alto); border: 1px solid var(--linha);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  color: var(--texto-fraco);
+}
+.escolhas button.activa { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+
+/* Escala de energia -2..+2 e 1..10 */
+.escala { display: grid; gap: 6px; }
+.escala .botoes { display: grid; gap: 6px; }
+.escala .botoes button {
+  background: var(--papel-alto); border: 1px solid var(--linha);
+  border-radius: 8px; padding: 10px 0; cursor: pointer; color: var(--texto-fraco);
+  font-variant-numeric: tabular-nums;
+}
+.escala .botoes button.activa { border-color: var(--texto); color: var(--texto); font-weight: 600; }
+.escala .botoes button.activa.mau { background: color-mix(in srgb, var(--alerta) 25%, transparent); border-color: var(--alerta); color: var(--texto); }
+.escala .botoes button.activa.bom { background: color-mix(in srgb, var(--bom) 25%, transparent); border-color: var(--bom); color: var(--texto); }
+.escala .extremos { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--texto-ténue); }
+
+/* --- botões -------------------------------------------------------------- */
+
+button.accao {
+  background: var(--texto); color: var(--fundo);
+  border: none; border-radius: 9px; padding: 11px 16px;
+  font-weight: 600; cursor: pointer;
+}
+button.accao:disabled { opacity: 0.5; cursor: default; }
+button.discreto {
+  background: transparent; border: 1px solid var(--linha);
+  color: var(--texto-fraco); border-radius: 9px; padding: 9px 14px; cursor: pointer;
+}
+button.apagar {
+  background: none; border: none; color: var(--texto-ténue);
+  cursor: pointer; padding: 4px 8px; font-size: 1rem; line-height: 1;
+}
+
+/* --- listas -------------------------------------------------------------- */
+
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 11px;
+  background: var(--papel-alto); border: 1px solid var(--linha); border-radius: 9px;
+}
+.item .corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.item .corpo .titulo { font-size: 0.92rem; word-break: break-word; }
+.item .corpo .meta { font-size: 0.74rem; color: var(--texto-ténue); }
+.item.feito .corpo .titulo { text-decoration: line-through; color: var(--texto-ténue); }
+.item .ordem {
+  width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px;
+  background: var(--linha); display: grid; place-items: center;
+  font-size: 0.72rem; color: var(--texto-fraco); font-variant-numeric: tabular-nums;
+}
+
+.etiqueta-area {
+  display: inline-block; font-size: 0.7rem; padding: 1px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--area) 20%, transparent);
+  color: var(--area); border: 1px solid color-mix(in srgb, var(--area) 35%, transparent);
+}
+
+.vazio { color: var(--texto-ténue); font-size: 0.85rem; font-style: italic; }
+
+/* --- números ------------------------------------------------------------- */
+
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.numero {
+  background: var(--papel-alto); border: 1px solid var(--linha);
+  border-radius: 10px; padding: 11px 10px; text-align: center;
+}
+.numero .valor {
+  font-size: 1.35rem; font-weight: 700; color: var(--calculado);
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.numero .rotulo { font-size: 0.68rem; color: var(--texto-ténue); margin-top: 3px; }
+
+/* --- tabela tempo vs energia --------------------------------------------- */
+
+.barras { display: flex; flex-direction: column; gap: 12px; }
+.barra .topo {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 0.85rem; margin-bottom: 5px;
+}
+.barra .topo .n { color: var(--texto-ténue); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.barra .par { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.barra .calha { height: 9px; background: var(--linha); border-radius: 999px; overflow: hidden; position: relative; }
+.barra .calha .cheio { height: 100%; border-radius: 999px; }
+.barra .calha.tempo .cheio { background: var(--calculado); }
+.barra .calha.energia { display: flex; }
+.barra .calha.energia .cheio.mais { background: var(--bom); margin-left: 50%; }
+.barra .calha.energia .cheio.menos { background: var(--alerta); margin-left: auto; margin-right: 50%; }
+.barra .legenda { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.68rem; color: var(--texto-ténue); margin-top: 3px; }
+.barra .legenda span:last-child { text-align: right; }
+.desalinhada { outline: 1px solid color-mix(in srgb, var(--alerta) 45%, transparent); outline-offset: 4px; border-radius: 6px; }
+
+/* --- roda da vida -------------------------------------------------------- */
+
+.roda { display: flex; flex-direction: column; gap: 9px; }
+.roda .dominio { display: grid; grid-template-columns: 92px 1fr 26px; align-items: center; gap: 9px; }
+.roda .dominio .nome { font-size: 0.82rem; color: var(--texto-fraco); }
+.roda .dominio input[type='range'] { width: 100%; accent-color: var(--calculado); }
+.roda .dominio .v { font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--calculado); font-weight: 600; }
+
+/* --- vida em semanas ----------------------------------------------------- */
+
+.semanas {
+  display: grid; grid-template-columns: repeat(52, 1fr); gap: 1px;
+  padding: 2px; background: var(--papel-alto); border-radius: 8px; border: 1px solid var(--linha);
+}
+.semanas i { display: block; aspect-ratio: 1; border-radius: 1px; background: var(--linha); }
+.semanas i.vivida { background: var(--texto-fraco); }
+.semanas i.agora { background: var(--preencher); }
+.semanas i.decada { box-shadow: inset 0 0 0 0.5px var(--texto-ténue); }
+
+/* --- catálogo ------------------------------------------------------------ */
+
+.tecnica { border-bottom: 1px solid var(--linha); padding: 12px 0; }
+.tecnica:last-child { border-bottom: none; }
+.tecnica .cima { display: flex; gap: 9px; align-items: baseline; }
+.tecnica .num { color: var(--texto-ténue); font-size: 0.75rem; font-variant-numeric: tabular-nums; min-width: 20px; }
+.tecnica .nome { font-weight: 600; font-size: 0.93rem; flex: 1; }
+.tecnica .origem { font-size: 0.72rem; color: var(--texto-ténue); }
+.tecnica .desc { font-size: 0.82rem; color: var(--texto-fraco); margin: 5px 0 0 29px; }
+.tecnica .passo { font-size: 0.8rem; color: var(--texto); margin: 6px 0 0 29px; border-left: 2px solid var(--preencher); padding-left: 9px; }
+.tecnica .estados { margin: 9px 0 0 29px; }
+
+/* --- barra de estado ----------------------------------------------------- */
+
+.estado-sinc {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 0.74rem; color: var(--texto-ténue);
+}
+.estado-sinc .ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--bom); flex: 0 0 7px; }
+.estado-sinc.offline .ponto { background: var(--preencher); }
+.estado-sinc.pendente .ponto { background: var(--calculado); }
+
+/* --- entrada ------------------------------------------------------------- */
+
+.entrada {
+  min-height: 100%; display: grid; place-items: center; padding: 24px;
+}
+.entrada .caixa {
+  width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px;
+}
+.entrada .marca { display: flex; flex-direction: column; gap: 6px; }
+.entrada .marca .titulo { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+
+.selector-data {
+  display: flex; align-items: center; gap: 6px;
+}
+.selector-data button {
+  background: var(--papel-alto); border: 1px solid var(--linha); color: var(--texto-fraco);
+  border-radius: 8px; width: 38px; height: 38px; cursor: pointer; flex: 0 0 38px;
+}
+.selector-data input { flex: 1; }
+
+.separador { border: none; border-top: 1px solid var(--linha); margin: 2px 0; }
+
+.abas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.abas button {
+  white-space: nowrap; background: var(--papel-alto); border: 1px solid var(--linha);
+  color: var(--texto-fraco); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 0.84rem;
+}
+.abas button.activa { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+
+.rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }

@@ -70,3 +70,12 @@ Next candidates, in rough order:
 6. **🌱 Sustainability** — the "conscious" layer: energy / water / waste tracking.
 
 Tell me which to build next and we'll extend it.
+
+---
+
+## Também neste repositório
+
+**[`sistema/`](sistema/)** — *Sistema*, uma aplicação separada e independente
+desta: o ficheiro pessoal de registos, ciclos e revisões transformado em PWA
+(React + Supabase + Vercel). Instruções próprias no
+[README de lá](sistema/README.md).
