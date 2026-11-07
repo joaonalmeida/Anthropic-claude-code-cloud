@@ -1,0 +1,14 @@
+<% const sub = [
+  ['/rececao', '🛎️ Painel do dia'],
+  ['/rececao/estadias', '🗓️ Estadias'],
+  ['/rececao/turnos', '🔄 Passagem de turno'],
+  ['/rececao/feedback', '💬 Feedback'],
+  ['/rececao/vouchers', '🎁 Vouchers'],
+  ['/rececao/cotacoes', '✉️ Cotações'],
+]; %>
+<nav class="subnav">
+  <% sub.forEach(([href, label]) => {
+       const active = href === '/rececao' ? currentPath === '/rececao' || currentPath === '/rececao/' : currentPath.startsWith(href); %>
+    <a href="<%= href %>" class="<%= active ? 'active' : '' %>"><%= label %></a>
+  <% }); %>
+</nav>

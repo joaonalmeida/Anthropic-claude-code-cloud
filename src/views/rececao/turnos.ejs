@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Passagem de turno</h1>
+  <p class="muted">SOP-124 · Quem sai deixa a passagem nas 6 secções; secção vazia fica "Nada". Sem nomes de hóspedes, sem n.º de cartões SALTO, sem dados de pagamento. Resumir, não transcrever.</p>
+</div>
+
+<div class="grid-2 wide-left">
+  <section class="card" id="nova">
+    <h2>Nova passagem</h2>
+    <form method="POST" action="/rececao/turnos" class="stack-form">
+      <div class="row-form">
+        <label>Data <input type="date" name="date" value="<%= today %>"></label>
+        <label>Turno
+          <select name="shift">
+            <% Object.entries(LABELS.shift).forEach(([k, l]) => { %><option value="<%= k %>"><%= l %></option><% }); %>
+          </select>
+        </label>
+        <label>Inicial <input name="author" placeholder="ex. C." size="5" required></label>
+      </div>
+      <% sections.forEach(([k, label]) => { %>
+        <label class="field"><%= label %>
+          <textarea name="<%= k %>" rows="2" placeholder="Nada"></textarea>
+        </label>
+      <% }); %>
+      <label class="field">⚠️ Requer seguimento — um por linha (opcional: <code>texto @ responsável</code>)
+        <textarea name="followups" rows="3" placeholder="Devolver caução da casa CM2 @ Constança&#10;Confirmar transfer do grupo de sábado"></textarea>
+      </label>
+      <button type="submit">Gravar passagem</button>
+      <p class="muted small">Situação crítica em aberto? Liga ao turno seguinte — não basta o registo escrito.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Pendentes em aberto (<%= open.length %>)</h2>
+    <p class="muted small">Não se copiam de dia para dia: ficam aqui até serem concluídos.</p>
+    <ul class="list">
+      <% open.forEach(f => { %>
+        <li>
+          <div><%= f.text %><% if (f.owner) { %> <span class="muted small">→ <%= f.owner %></span><% } %></div>
+          <form method="POST" action="/rececao/turnos/followups/<%= f.id %>/close" class="row-form">
+            <select name="note"><option>FEITO</option><option>PAGO</option><option>Entregue</option></select>
+            <input name="by" placeholder="inicial" size="5">
+            <button type="submit" class="secondary">Concluir</button>
+          </form>
+        </li>
+      <% }); %>
+    </ul>
+    <details class="add-box">
+      <summary>+ Pendente avulso</summary>
+      <form method="POST" action="/rececao/turnos/followups" class="row-form">
+        <input name="text" placeholder="O quê" required>
+        <input name="owner" placeholder="Responsável" size="10">
+        <button type="submit">Adicionar</button>
+      </form>
+    </details>
+  </section>
+</div>
+
+<h2 class="section-title">Histórico</h2>
+<% if (!handovers.length) { %><p class="muted">Ainda sem passagens.</p><% } %>
+<ul class="list card">
+  <% handovers.forEach(h => { const its = byHandover[h.id] || []; const openN = its.filter(i => i.status === 'aberto').length; %>
+    <li class="row-between">
+      <a href="/rececao/turnos/<%= h.id %>"><strong><%= ptDate(h.date) %></strong> · <%= LABELS.shift[h.shift] %> · <%= h.author %></a>
+      <span class="small muted"><%= its.length ? `${its.length} seguimento(s), ${openN} aberto(s)` : '' %></span>
+    </li>
+  <% }); %>
+</ul>
+<%- include('../partials/footer') %>

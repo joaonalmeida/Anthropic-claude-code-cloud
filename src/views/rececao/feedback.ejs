@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Feedback de clientes</h1>
+  <p class="muted">Tudo o que os hóspedes dizem ao balcão, por email ou telefone. Negativos ficam em aberto até haver resposta. Reclamações formais seguem a 6.8 (livro de reclamações); a receção não oferece compensações por iniciativa própria.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">😊 <%= stats.positivo || 0 %></span><span class="stat-label">positivos (30 dias)</span></div>
+  <div class="stat"><span class="stat-num">😐 <%= stats.neutro || 0 %></span><span class="stat-label">neutros (30 dias)</span></div>
+  <div class="stat alert"><span class="stat-num">😟 <%= stats.negativo || 0 %></span><span class="stat-label">negativos (30 dias)</span></div>
+  <div class="stat"><span class="stat-label">Temas negativos (90 dias)</span>
+    <% if (!byCat.length) { %><span class="small muted">—</span><% } %>
+    <% byCat.forEach(c => { %><span class="small"><%= c.category %>: <%= c.n %></span><% }); %>
+  </div>
+</div>
+
+<details class="add-box card" open>
+  <summary>+ Registar feedback</summary>
+  <form method="POST" action="/rececao/feedback" class="stack-form">
+    <div class="row-form">
+      <label>Data <input type="date" name="date" value="<%= today %>"></label>
+      <label>Unidade
+        <select name="room_id"><option value="">—</option><% rooms.forEach(r => { %><option value="<%= r.id %>"><%= r.number %></option><% }); %></select>
+      </label>
+      <label>Reserva <input name="host_ref" size="8"></label>
+      <label>Canal <select name="channel"><% channels.forEach(c => { %><option><%= c %></option><% }); %></select></label>
+    </div>
+    <div class="row-form">
+      <div class="seg">
+        <label><input type="radio" name="sentiment" value="positivo" checked> 😊 Positivo</label>
+        <label><input type="radio" name="sentiment" value="neutro"> 😐 Neutro</label>
+        <label><input type="radio" name="sentiment" value="negativo"> 😟 Negativo</label>
+      </div>
+      <label>Tema <select name="category"><% categories.forEach(c => { %><option><%= c %></option><% }); %></select></label>
+    </div>
+    <textarea name="text" rows="2" placeholder="O que o hóspede disse (resumido, sem dados pessoais)" required></textarea>
+    <input name="action" placeholder="O que foi feito / a quem foi passado (opcional)">
+    <div class="row-form">
+      <label class="small"><input type="checkbox" name="resolved" value="1"> Já resolvido no momento</label>
+      <label>Inicial <input name="author" size="5"></label>
+      <button type="submit">Gravar</button>
+    </div>
+  </form>
+</details>
+
+<div class="filters">
+  <a href="?f=todos" class="<%= filter==='todos'?'active':'' %>">Todos</a>
+  <a href="?f=aberto" class="<%= filter==='aberto'?'active':'' %>">Por resolver</a>
+  <a href="?f=negativo" class="<%= filter==='negativo'?'active':'' %>">Negativos</a>
+  <a href="?f=positivo" class="<%= filter==='positivo'?'active':'' %>">Positivos</a>
+</div>
+
+<% if (!items.length) { %><p class="muted">Nada aqui.</p><% } %>
+<ul class="list card">
+  <% items.forEach(f => { %>
+    <li class="fb fb-<%= f.sentiment %>">
+      <div class="row-between">
+        <span><strong><%= { positivo: '😊', neutro: '😐', negativo: '😟' }[f.sentiment] %> <%= f.category %></strong>
+          <span class="muted small">· <%= ptDate(f.date) %> · <%= f.channel %><%= f.room_number ? ' · ' + f.room_number : '' %><%= f.host_ref ? ' · res. ' + f.host_ref : '' %><%= f.author ? ' · ' + f.author : '' %></span></span>
+        <span class="badge <%= f.status === 'aberto' ? 'badge-dirty' : 'badge-clean' %>"><%= f.status === 'aberto' ? 'por resolver' : 'resolvido' %></span>
+      </div>
+      <div><%= f.text %></div>
+      <% if (f.action) { %><div class="small muted">↳ <%= f.action %></div><% } %>
+      <% if (f.status === 'aberto') { %>
+        <form method="POST" action="/rececao/feedback/<%= f.id %>" class="row-form">
+          <input name="action" placeholder="O que foi feito" size="30">
+          <input type="hidden" name="status" value="resolvido">
+          <button type="submit" class="secondary">Marcar resolvido</button>
+        </form>
+      <% } %>
+    </li>
+  <% }); %>
+</ul>
+<%- include('../partials/footer') %>

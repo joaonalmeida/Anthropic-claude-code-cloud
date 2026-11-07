@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Cotações</h1>
+  <p class="muted">Monta a proposta, revê o email (PT ou EN) e envia com um clique pelo teu programa de email.</p>
+</div>
+
+<details class="add-box card" <%= list.length ? '' : 'open' %>>
+  <summary>+ Nova cotação</summary>
+  <%- include('_quoteform', { q: defaults, action: '/rececao/cotacoes', submitLabel: 'Criar e pré-visualizar' }) %>
+</details>
+
+<% if (!list.length) { %><p class="muted">Ainda sem cotações.</p><% } else { %>
+<table class="tasks">
+  <thead><tr><th>Cliente</th><th>Datas</th><th>Unidades</th><th>Total</th><th>Estado</th></tr></thead>
+  <tbody>
+    <% list.forEach(q => { %>
+      <tr>
+        <td><a href="/rececao/cotacoes/<%= q.id %>"><strong><%= q.client_name %></strong></a><div class="small muted"><%= q.client_email || '' %> · <%= q.lang.toUpperCase() %></div></td>
+        <td class="small"><%= ptDate(q.arrival) %> → <%= ptDate(q.departure) %> (<%= q.calc.n %>n)</td>
+        <td class="small"><%= q.rooms_qty ? q.rooms_qty + ' QT' : '' %> <%= q.houses_qty ? q.houses_qty + ' CM' : '' %></td>
+        <td><%= eur(q.calc.total) %></td>
+        <td><span class="badge q-<%= q.status %>"><%= LABELS.quoteStatus[q.status] %></span>
+          <% if (q.status === 'enviada' && q.valid_until && q.valid_until < today) { %><div class="small muted">expirou</div><% } %></td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

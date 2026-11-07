@@ -1,0 +1,59 @@
+<%# Cartão de uma estadia. Espera: s, mode ('arrival' | 'departure' | 'inhouse'), rooms %>
+<li class="stay">
+  <div class="stay-main">
+    <strong><%= s.room_number || 'Sem unidade' %></strong>
+    <% if (s.room_name) { %><span class="muted small"><%= s.room_name %></span><% } %>
+    <span class="badge st-<%= s.status %>"><%= LABELS.stay[s.status] %></span>
+    <% if (mode === 'arrival' && s.room_number && s.status === 'previsto') { %>
+      <span class="badge badge-<%= s.hk_status %>"><%= LABELS.hk[s.hk_status] %></span>
+    <% } %>
+    <% if (mode !== 'arrival' && s.status !== 'previsto') { %>
+      <span class="badge pay-<%= s.payment %>"><%= s.payment === 'pago' ? 'Pago' : 'Pagamento pendente' %></span>
+    <% } %>
+  </div>
+  <div class="muted small">
+    Reserva <%= s.host_ref || '—' %> · <%= s.adults %>A<%= s.children ? ' + ' + s.children + 'C' : '' %>
+    · <%= ptDate(s.arrival) %> → <%= ptDate(s.departure) %> (<%= nights(s.arrival, s.departure) %>n)
+    <% if (s.eta && mode === 'arrival') { %> · ETA <%= s.eta %><% } %>
+    <% if (s.voucher_code) { %> · 🎁 <a href="/rececao/vouchers?q=<%= encodeURIComponent(s.voucher_code) %>"><%= s.voucher_code %></a><% } %>
+  </div>
+  <% if (s.notes) { %><div class="small note">📝 <%= s.notes %></div><% } %>
+  <div class="stay-actions">
+    <% if (s.status === 'previsto' && mode === 'arrival') { %>
+      <form method="POST" action="/rececao/estadias/<%= s.id %>/checkin" class="inline"
+        <% if (s.room_number && s.hk_status !== 'clean') { %>onsubmit="return confirm('A unidade <%= s.room_number %> ainda não está limpa. Fazer check-in mesmo assim?')"<% } %>>
+        <% if (!s.room_id) { %>
+          <select name="room_id" required>
+            <option value="">Atribuir unidade…</option>
+            <% rooms.forEach(r => { %><option value="<%= r.id %>"><%= r.number %> · <%= LABELS.hk[r.hk_status] %></option><% }); %>
+          </select>
+        <% } %>
+        <button type="submit">Check-in</button>
+      </form>
+      <% if (s.room_id && s.hk_status !== 'clean') { %>
+        <form method="POST" action="/rececao/hk" class="inline">
+          <input type="hidden" name="room_id" value="<%= s.room_id %>">
+          <input type="hidden" name="type" value="Preparar quarto para chegada (prioridade)">
+          <input type="hidden" name="priority" value="high">
+          <input type="hidden" name="detail" value="Chegada hoje<%= s.eta ? ' · ETA ' + s.eta : '' %>">
+          <button type="submit" class="secondary">Pedir prioridade ao HK</button>
+        </form>
+      <% } %>
+    <% } %>
+    <% if (s.status === 'em_casa') { %>
+      <form method="POST" action="/rececao/estadias/<%= s.id %>/checkout" class="inline"
+            onsubmit="return this.payment.value === 'pago' || confirm('Fazer check-out com pagamento PENDENTE? Fica um pendente aberto na passagem de turno.')">
+        <select name="payment">
+          <option value="pago" <%= s.payment === 'pago' ? 'selected' : '' %>>Conta paga</option>
+          <option value="pendente" <%= s.payment !== 'pago' ? 'selected' : '' %>>Pagamento pendente</option>
+        </select>
+        <button type="submit">Check-out</button>
+      </form>
+    <% } %>
+    <% if (s.status === 'em_casa' || s.status === 'saiu') { %>
+      <form method="POST" action="/rececao/estadias/<%= s.id %>/undo" class="inline" onsubmit="return confirm('Anular o check-in/out desta estadia?')">
+        <button type="submit" class="link">anular</button>
+      </form>
+    <% } %>
+  </div>
+</li>

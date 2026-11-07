@@ -7,6 +7,7 @@ import hub from "./routes/hub.js";
 import housekeeping from "./routes/housekeeping.js";
 import tasks from "./routes/tasks.js";
 import staff from "./routes/staff.js";
+import rececao from "./routes/rececao/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -28,6 +29,7 @@ app.use("/", hub);
 app.use("/housekeeping", housekeeping);
 app.use("/tasks", tasks);
 app.use("/staff", staff);
+app.use("/rececao", rececao);
 
 app.use((req, res) => {
   res.status(404).render("error", { title: "Not found", message: "Page not found." });

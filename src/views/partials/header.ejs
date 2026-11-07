@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,10 +11,11 @@
     <a class="brand" href="/">🌱 Gandum<span>OS</span></a>
     <nav>
       <% const links = [
-        ['/', 'Today'],
+        ['/', 'Hoje'],
+        ['/rececao', 'Receção'],
         ['/housekeeping', 'Housekeeping'],
-        ['/tasks', 'Tasks'],
-        ['/staff', 'Staff'],
+        ['/tasks', 'Tarefas'],
+        ['/staff', 'Equipa'],
       ]; %>
       <% links.forEach(([href, label]) => {
            const active = href === '/' ? currentPath === '/' : currentPath.startsWith(href); %>

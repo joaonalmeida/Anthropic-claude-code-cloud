@@ -1,0 +1,32 @@
+<%# Espera: q (valores), action, submitLabel %>
+<form method="POST" action="<%= action %>" class="stack-form quote-form">
+  <div class="row-form">
+    <label>Cliente <input name="client_name" value="<%= q.client_name || '' %>" placeholder="Nome ou empresa" required></label>
+    <label>Email <input type="email" name="client_email" value="<%= q.client_email || '' %>" size="24"></label>
+    <label>Língua <select name="lang"><option value="pt" <%= q.lang !== 'en' ? 'selected' : '' %>>🇵🇹 PT</option><option value="en" <%= q.lang === 'en' ? 'selected' : '' %>>🇬🇧 EN</option></select></label>
+  </div>
+  <div class="row-form">
+    <label>Chegada <input type="date" name="arrival" value="<%= q.arrival %>" required></label>
+    <label>Saída <input type="date" name="departure" value="<%= q.departure %>" required></label>
+    <label>Adultos <input type="number" name="adults" min="1" value="<%= q.adults ?? 2 %>" style="width:4.5rem"></label>
+    <label>Crianças <input type="number" name="children" min="0" value="<%= q.children ?? 0 %>" style="width:4.5rem"></label>
+  </div>
+  <div class="row-form">
+    <label>Quartos da Terra <input type="number" name="rooms_qty" min="0" max="18" value="<%= q.rooms_qty ?? 1 %>" style="width:4.5rem"></label>
+    <label>€/noite <input type="number" step="0.01" name="rooms_price" value="<%= q.rooms_price || '' %>" style="width:6.5rem"></label>
+    <label>Casas do Monte <input type="number" name="houses_qty" min="0" max="3" value="<%= q.houses_qty ?? 0 %>" style="width:4.5rem"></label>
+    <label>€/noite <input type="number" step="0.01" name="houses_price" value="<%= q.houses_price || '' %>" style="width:6.5rem"></label>
+  </div>
+  <div class="row-form">
+    <label>Extras <input name="extras_desc" value="<%= q.extras_desc || '' %>" placeholder="jantar, massagem, bicicletas…" size="26"></label>
+    <label>€ <input type="number" step="0.01" name="extras_value" value="<%= q.extras_value || '' %>" style="width:6.5rem"></label>
+    <label>Desconto % <input type="number" step="0.5" min="0" max="100" name="discount_pct" value="<%= q.discount_pct || '' %>" style="width:5rem"></label>
+    <label>Válida até <input type="date" name="valid_until" value="<%= q.valid_until || '' %>"></label>
+  </div>
+  <textarea name="notes" rows="2" placeholder="Nota para o cliente (ex. pequeno-almoço incluído; condições de cancelamento)"><%= q.notes || '' %></textarea>
+  <div class="row-form">
+    <label>Assina <input name="author" value="<%= q.author || '' %>" placeholder="Nome de quem envia" size="16"></label>
+    <button type="submit"><%= submitLabel %></button>
+  </div>
+  <p class="muted small">Preços de tabela e regras de grupo em 5.2 (Notion). Grupos e eventos: eventos@gandum.pt.</p>
+</form>

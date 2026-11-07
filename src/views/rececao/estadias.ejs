@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Estadias</h1>
+  <p class="muted">Todas as estadias no intervalo. Check-in e check-out fazem-se no Painel do dia.</p>
+</div>
+
+<form method="GET" class="row-form">
+  <label>De <input type="date" name="from" value="<%= from %>"></label>
+  <label>Até <input type="date" name="to" value="<%= to %>"></label>
+  <button type="submit">Ver</button>
+</form>
+
+<details class="add-box card">
+  <summary>+ Nova estadia</summary>
+  <%- include('_stayform', { rooms, back: '/rececao/estadias', d: today }) %>
+</details>
+
+<% if (!stays.length) { %><p class="muted">Sem estadias neste intervalo.</p><% } else { %>
+<table class="tasks">
+  <thead><tr><th>Unidade</th><th>Reserva</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  <% stays.forEach(s => { %>
+    <tr class="<%= s.status === 'cancelado' ? 'inactive' : '' %>">
+      <td><strong><%= s.room_number || '—' %></strong></td>
+      <td><%= s.host_ref || '—' %><% if (s.voucher_code) { %><div class="small">🎁 <%= s.voucher_code %></div><% } %></td>
+      <td><%= ptDate(s.arrival) %> → <%= ptDate(s.departure) %><div class="muted small"><%= nights(s.arrival, s.departure) %> noites<%= s.eta ? ' · ETA ' + s.eta : '' %></div></td>
+      <td><%= s.adults %>A<%= s.children ? ' + ' + s.children + 'C' : '' %></td>
+      <td><span class="badge st-<%= s.status %>"><%= LABELS.stay[s.status] %></span>
+        <% if (s.status === 'saiu') { %><div class="small"><span class="badge pay-<%= s.payment %>"><%= s.payment %></span></div><% } %></td>
+      <td class="task-actions">
+        <a href="/rececao?d=<%= s.arrival %>" class="small">painel</a>
+        <% if (s.status === 'previsto') { %>
+          <form method="POST" action="/rececao/estadias/<%= s.id %>/cancel" onsubmit="return confirm('Cancelar esta estadia?')"><button class="link-danger">cancelar</button></form>
+        <% } %>
+        <form method="POST" action="/rececao/estadias/<%= s.id %>/delete" onsubmit="return confirm('Apagar definitivamente?')"><button class="link-danger">apagar</button></form>
+      </td>
+    </tr>
+    <% if (s.notes) { %><tr><td></td><td colspan="5" class="small muted">📝 <%= s.notes %></td></tr><% } %>
+  <% }); %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

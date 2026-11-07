@@ -1,0 +1,23 @@
+<form method="POST" action="/rececao/estadias" class="stack-form">
+  <input type="hidden" name="back" value="<%= back %>">
+  <p class="muted small">Sem nomes nem dados pessoais: os dados do hóspede ficam no HOST. Aqui basta a unidade e o n.º da reserva.</p>
+  <div class="row-form">
+    <label>Unidade
+      <select name="room_id">
+        <option value="">— atribuir depois —</option>
+        <% rooms.forEach(r => { %><option value="<%= r.id %>"><%= r.number %><%= r.name ? ' · ' + r.name : '' %></option><% }); %>
+      </select>
+    </label>
+    <label>Reserva HOST <input name="host_ref" placeholder="n.º" size="10"></label>
+    <label>Chegada <input type="date" name="arrival" value="<%= d %>" required></label>
+    <label>Saída <input type="date" name="departure" required></label>
+  </div>
+  <div class="row-form">
+    <label>Adultos <input type="number" name="adults" value="2" min="1" style="width:4.5rem"></label>
+    <label>Crianças <input type="number" name="children" value="0" min="0" style="width:4.5rem"></label>
+    <label>ETA <input type="time" name="eta"></label>
+    <label>Voucher <input name="voucher_code" placeholder="código (se houver)" size="14"></label>
+  </div>
+  <input name="notes" placeholder="Pedidos especiais, restrições alimentares, pet, aniversário, mobilidade reduzida…">
+  <button type="submit">Gravar estadia</button>
+</form>

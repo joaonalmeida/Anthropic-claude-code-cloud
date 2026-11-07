@@ -1,0 +1,142 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+
+<div class="page-head day-head">
+  <div>
+    <h1>Receção · <%= ptDate(d) %></h1>
+    <p class="muted"><%= d === today ? 'Hoje' : 'Outro dia' %> · <%= arrivals.length %> chegadas · <%= departures.length %> saídas · <%= inHouse.length %> unidades em casa</p>
+  </div>
+  <div class="day-nav">
+    <a href="/rececao?d=<%= prev %>">← dia anterior</a>
+    <% if (d !== today) { %><a href="/rececao">hoje</a><% } %>
+    <a href="/rececao?d=<%= next %>">dia seguinte →</a>
+  </div>
+</div>
+
+<% if (msg) { %><div class="flash"><%= msg %></div><% } %>
+
+<div class="stats">
+  <a class="stat" href="#chegadas"><span class="stat-num"><%= arrivals.filter(s => s.status === 'previsto').length %></span><span class="stat-label">check-ins por fazer</span></a>
+  <a class="stat" href="#saidas"><span class="stat-num"><%= departures.filter(s => s.status === 'em_casa').length %></span><span class="stat-label">check-outs por fazer</span></a>
+  <a class="stat <%= followups.length ? 'alert' : '' %>" href="/rececao/turnos"><span class="stat-num"><%= followups.length %></span><span class="stat-label">pendentes em aberto</span></a>
+  <a class="stat <%= openFeedback ? 'alert' : '' %>" href="/rececao/feedback?f=aberto"><span class="stat-num"><%= openFeedback %></span><span class="stat-label">feedbacks por resolver</span></a>
+</div>
+
+<div class="grid-2">
+  <section class="card" id="chegadas">
+    <h2>🧳 Chegadas</h2>
+    <% if (!arrivals.length) { %><p class="muted">Sem chegadas.</p><% } %>
+    <ul class="list"><% arrivals.forEach(s => { %><%- include('_staycard', { s, mode: 'arrival', rooms }) %><% }); %></ul>
+  </section>
+  <section class="card" id="saidas">
+    <h2>👋 Saídas</h2>
+    <% if (!departures.length) { %><p class="muted">Sem saídas.</p><% } %>
+    <ul class="list"><% departures.forEach(s => { %><%- include('_staycard', { s, mode: 'departure', rooms }) %><% }); %></ul>
+    <p class="muted small">No check-out a unidade passa automaticamente a <em>Por limpar</em> para o housekeeping.</p>
+  </section>
+</div>
+
+<% if (vouchersToday.length) { %>
+<section class="card">
+  <h2>🎁 Vouchers a apresentar hoje</h2>
+  <ul class="list">
+    <% vouchersToday.forEach(v => { %>
+      <li><strong><%= v.voucher_code %></strong> · <%= v.room_number || 'sem unidade' %> ·
+        <% if (!v.v_status) { %><span class="badge badge-dirty">não está na folha de controlo</span>
+        <% } else if (v.v_status !== 'emitido') { %><span class="badge badge-dirty"><%= v.v_status %></span>
+        <% } else if (v.valid_until && v.valid_until < today) { %><span class="badge badge-dirty">fora da validade</span>
+        <% } else { %><span class="badge badge-clean">válido</span><% } %>
+        · <a href="/rececao/vouchers?q=<%= encodeURIComponent(v.voucher_code) %>">abrir / marcar presente</a></li>
+    <% }); %>
+  </ul>
+</section>
+<% } %>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>🧹 Coordenação com o housekeeping</h2>
+    <div class="hk-summary">
+      <% ['clean','in_progress','dirty','out_of_service'].forEach(k => { %>
+        <span class="badge badge-<%= k %>"><%= LABELS.hk[k] %>: <%= roomCounts[k] || 0 %></span>
+      <% }); %>
+    </div>
+    <details class="add-box" open>
+      <summary>+ Pedido ao housekeeping</summary>
+      <form method="POST" action="/rececao/hk" class="stack-form">
+        <div class="row-form">
+          <select name="room_id">
+            <option value="">— unidade —</option>
+            <% rooms.forEach(r => { %><option value="<%= r.id %>"><%= r.number %> · <%= LABELS.hk[r.hk_status] %></option><% }); %>
+          </select>
+          <select name="type"><% hkTypes.forEach(t => { %><option><%= t %></option><% }); %></select>
+          <select name="priority">
+            <option value="normal">normal</option><option value="high">urgente</option><option value="low">baixa</option>
+          </select>
+        </div>
+        <input name="detail" placeholder="Detalhe (hora, quantidade…)">
+        <button type="submit">Enviar ao HK</button>
+      </form>
+    </details>
+    <h3 class="small muted">Pedidos em aberto</h3>
+    <% if (!hkRequests.length) { %><p class="muted small">Nada pendente.</p><% } %>
+    <ul class="list">
+      <% hkRequests.forEach(t => { %>
+        <li class="row-between">
+          <span><span class="badge prio-<%= t.priority %>"><%= t.priority === 'high' ? 'urgente' : t.priority %></span>
+            <%= t.title %><% if (t.detail) { %> <span class="muted small">· <%= t.detail %></span><% } %>
+            <span class="muted small">· <%= t.status === 'in_progress' ? 'em curso' : 'aberto' %></span></span>
+          <form method="POST" action="/tasks/<%= t.id %>/status" class="inline">
+            <input type="hidden" name="status" value="done"><button class="link" type="submit">✓ feito</button>
+          </form>
+        </li>
+      <% }); %>
+    </ul>
+    <details>
+      <summary class="small">Estado das unidades</summary>
+      <div class="room-mini">
+        <% rooms.forEach(r => { %>
+          <form method="POST" action="/rececao/hk/room/<%= r.id %>" class="room-chip status-<%= r.hk_status %>">
+            <strong><%= r.number %></strong>
+            <select name="status" onchange="this.form.submit()">
+              <% Object.entries(LABELS.hk).forEach(([k, l]) => { %><option value="<%= k %>" <%= r.hk_status === k ? 'selected' : '' %>><%= l %></option><% }); %>
+            </select>
+          </form>
+        <% }); %>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>🔄 Passagem de turno</h2>
+    <% if (lastHandover) { %>
+      <p class="small">Última: <a href="/rececao/turnos/<%= lastHandover.id %>"><%= LABELS.shift[lastHandover.shift] %> · <%= ptDate(lastHandover.date) %> · <%= lastHandover.author %></a></p>
+    <% } else { %><p class="muted small">Ainda não há passagens registadas.</p><% } %>
+    <a class="button" href="/rececao/turnos#nova">Fazer passagem de turno</a>
+    <h3 class="small muted">Pendentes em aberto</h3>
+    <% if (!followups.length) { %><p class="muted small">Nenhum. 🌿</p><% } %>
+    <ul class="list">
+      <% followups.forEach(f => { %>
+        <li class="row-between">
+          <span><%= f.text %><% if (f.owner) { %> <span class="muted small">→ <%= f.owner %></span><% } %></span>
+          <form method="POST" action="/rececao/turnos/followups/<%= f.id %>/close" class="inline">
+            <select name="note"><option>FEITO</option><option>PAGO</option><option>Entregue</option></select>
+            <button class="link" type="submit">✓</button>
+          </form>
+        </li>
+      <% }); %>
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <h2>🏡 Em casa</h2>
+  <% if (!inHouse.length) { %><p class="muted">Ninguém em casa.</p><% } %>
+  <ul class="list cols"><% inHouse.forEach(s => { %><%- include('_staycard', { s, mode: 'inhouse', rooms }) %><% }); %></ul>
+</section>
+
+<details class="add-box card">
+  <summary>+ Nova estadia (do HOST)</summary>
+  <%- include('_stayform', { rooms, back: '/rececao?d=' + d, d }) %>
+</details>
+
+<%- include('../partials/footer') %>

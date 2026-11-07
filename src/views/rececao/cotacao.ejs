@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Cotação · <%= q.client_name %></h1>
+  <p class="muted"><span class="badge q-<%= q.status %>"><%= LABELS.quoteStatus[q.status] %></span>
+    <%= q.sent_at ? ' · enviada ' + q.sent_at : '' %> · <a href="/rececao/cotacoes">← todas</a></p>
+</div>
+
+<div class="grid-2 wide-left">
+  <section class="card">
+    <h2>Email</h2>
+    <p class="small"><strong>Para:</strong> <%= q.client_email || '(sem email)' %><br><strong>Assunto:</strong> <%= email.subject %></p>
+    <textarea id="mailbody" rows="22" readonly><%= email.body %></textarea>
+    <div class="row-form">
+      <a class="button" href="<%= mailto %>" onclick="setTimeout(() => document.getElementById('markSent').submit(), 400)">✉️ Abrir no email</a>
+      <button type="button" class="secondary" onclick="navigator.clipboard.writeText(document.getElementById('mailbody').value);this.textContent='Copiado ✓'">Copiar texto</button>
+    </div>
+    <p class="muted small">Envia a partir de hello@ (ou eventos@ para grupos). Abrir no email marca a cotação como enviada.</p>
+    <form id="markSent" method="POST" action="/rececao/cotacoes/<%= q.id %>/estado"><input type="hidden" name="status" value="enviada"></form>
+  </section>
+
+  <section class="card">
+    <h2>Resumo</h2>
+    <table class="sum">
+      <tr><td>Noites</td><td><%= calc.n %></td></tr>
+      <% if (q.rooms_qty) { %><tr><td><%= q.rooms_qty %> × Quarto da Terra</td><td><%= eur(calc.roomsTotal) %></td></tr><% } %>
+      <% if (q.houses_qty) { %><tr><td><%= q.houses_qty %> × Casa do Monte</td><td><%= eur(calc.housesTotal) %></td></tr><% } %>
+      <% if (q.extras_value) { %><tr><td><%= q.extras_desc || 'Extras' %></td><td><%= eur(q.extras_value) %></td></tr><% } %>
+      <% if (calc.discount) { %><tr><td>Desconto <%= q.discount_pct %>%</td><td>−<%= eur(calc.discount) %></td></tr><% } %>
+      <tr class="total"><td>Total</td><td><%= eur(calc.total) %></td></tr>
+    </table>
+    <h3 class="small muted">Estado</h3>
+    <form method="POST" action="/rececao/cotacoes/<%= q.id %>/estado" class="row-form">
+      <select name="status"><% Object.entries(LABELS.quoteStatus).forEach(([k, l]) => { %><option value="<%= k %>" <%= q.status === k ? 'selected' : '' %>><%= l %></option><% }); %></select>
+      <button type="submit" class="secondary">Atualizar</button>
+    </form>
+    <% if (q.status === 'aceite') { %><p class="small">Aceite → cria a reserva no HOST e depois a estadia no <a href="/rececao/estadias">registo</a>.</p><% } %>
+    <form method="POST" action="/rececao/cotacoes/<%= q.id %>/delete" onsubmit="return confirm('Apagar esta cotação?')"><button class="link-danger">apagar</button></form>
+  </section>
+</div>
+
+<details class="add-box card">
+  <summary>✏️ Editar cotação</summary>
+  <%- include('_quoteform', { q, action: '/rececao/cotacoes/' + q.id + '/editar', submitLabel: 'Guardar alterações' }) %>
+</details>
+<%- include('../partials/footer') %>

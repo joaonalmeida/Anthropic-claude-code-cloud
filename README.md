@@ -14,6 +14,19 @@ already uses, so you stop hopping between apps.
   - **Asana** — your open/overdue tasks.
   - **On the books** — revenue & nights (from Clever, via your Notion daily log).
   - Labeled **"Connect" slots** for HOST PMS (arrivals/departures) and UMAI/POS (restaurant), ready to light up once we add their keys.
+- **🛎️ Receção** (`/rececao`) — o balcão do dia-a-dia, em português:
+  - **Painel do dia** — chegadas, saídas e quem está em casa; **check-in / check-out** com um clique.
+    No check-out a unidade passa sozinha a *Por limpar*; se a conta fica por pagar, abre-se um pendente.
+  - **Coordenação com o housekeeping** — pedidos (prioridade para chegada, cama extra, berço, toalhas…)
+    e estado de cada unidade, partilhados com a página Housekeeping.
+  - **Passagem de turno** — as 6 secções da SOP-124 (Feito · Por fazer · Hóspedes · Caixa · Manutenção/HK · Recados),
+    pendentes que ficam abertos até FEITO / PAGO / Entregue, e texto pronto a copiar para o email / diário 6.0.2.
+  - **Feedback de clientes** — positivo/neutro/negativo por tema e canal; negativos ficam em aberto até resposta.
+  - **Vouchers, permutas e cortesias** (Notion 6.6) — registar, validar pelo código e marcar *voucher presente*
+    (usado), com bloqueio de vouchers caducados ou já usados.
+  - **Cotações** — Quartos da Terra / Casas do Monte, extras e desconto; email PT ou EN gerado e aberto no
+    programa de email com um clique.
+  - Regra da casa: **sem nomes nem dados pessoais de hóspedes** — identifica-se tudo por unidade e n.º de reserva do HOST.
 - **🛏️ Housekeeping**, **🔧 Tasks**, **👥 Staff** — simple built-in tools for anything not yet covered by a connected system.
 
 ### How data gets in (two phases)
@@ -50,7 +63,8 @@ src/
   db.js                SQLite connection + schema (the data model)
   seed.js              sample data
   routes/              one file per module (dashboard, housekeeping, tasks, staff)
-  views/               EJS pages + shared header/footer
+  routes/rececao/      front office: painel, estadias, turnos, feedback, vouchers, cotações
+  views/               EJS pages + shared header/footer (views/rececao/ for the front office)
 public/css/style.css   styling
 data/                  the SQLite database (git-ignored)
 ```

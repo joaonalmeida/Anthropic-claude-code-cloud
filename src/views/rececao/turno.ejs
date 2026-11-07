@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<%
+  const lines = [`Passagem de turno · ${LABELS.shift[h.shift]} · ${ptDate(h.date)}`, ''];
+  sections.forEach(([k, label]) => { lines.push(label, h[k] || 'Nada', ''); });
+  if (items.length) { lines.push('Requer seguimento:'); items.forEach(i => lines.push(`- ${i.text}${i.owner ? ' → ' + i.owner : ''}${i.status === 'concluido' ? ' [' + i.closed_note + ']' : ''}`)); lines.push(''); }
+  lines.push(`${h.author} · ${h.created.slice(11,16)}`);
+  const text = lines.join('\n');
+%>
+<div class="page-head">
+  <h1><%= LABELS.shift[h.shift] %> · <%= ptDate(h.date) %></h1>
+  <p class="muted">Por <%= h.author %> · <a href="/rececao/turnos">← todas as passagens</a></p>
+</div>
+
+<div class="grid-2 wide-left">
+  <section class="card">
+    <% sections.forEach(([k, label]) => { %>
+      <h3 class="h-sec"><%= label %></h3>
+      <p class="pre <%= (h[k] || 'Nada') === 'Nada' ? 'muted' : '' %>"><%= h[k] || 'Nada' %></p>
+    <% }); %>
+  </section>
+  <section class="card">
+    <h2>Requer seguimento</h2>
+    <% if (!items.length) { %><p class="muted small">Nada.</p><% } %>
+    <ul class="list">
+      <% items.forEach(f => { %>
+        <li>
+          <span class="<%= f.status === 'concluido' ? 'done-text' : '' %>"><%= f.text %></span>
+          <% if (f.owner) { %><span class="muted small"> → <%= f.owner %></span><% } %>
+          <% if (f.status === 'concluido') { %>
+            <span class="badge badge-clean"><%= f.closed_note %></span>
+            <span class="muted small"><%= f.closed_by || '' %> <%= f.closed_at || '' %></span>
+            <form method="POST" action="/rececao/turnos/followups/<%= f.id %>/reopen" class="inline"><button class="link">reabrir</button></form>
+          <% } else { %>
+            <form method="POST" action="/rececao/turnos/followups/<%= f.id %>/close" class="row-form">
+              <select name="note"><option>FEITO</option><option>PAGO</option><option>Entregue</option></select>
+              <input name="by" placeholder="inicial" size="5">
+              <button type="submit" class="secondary">Concluir</button>
+            </form>
+          <% } %>
+        </li>
+      <% }); %>
+    </ul>
+    <h2>Texto para o email / diário 6.0.2</h2>
+    <p class="muted small">Enquanto a prática for o fio de email do relatório diário, copia daqui.</p>
+    <textarea id="copytext" rows="12" readonly><%= text %></textarea>
+    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('copytext').value);this.textContent='Copiado ✓'">Copiar</button>
+    <form method="POST" action="/rececao/turnos/<%= h.id %>/delete" onsubmit="return confirm('Apagar esta passagem?')" class="inline">
+      <button class="link-danger">apagar passagem</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/footer') %>

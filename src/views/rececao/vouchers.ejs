@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+<%- include('_nav') %>
+<div class="page-head">
+  <h1>Vouchers, permutas e cortesias</h1>
+  <p class="muted">Notion 6.6. Antes de confirmar uma reserva com voucher, valida-o aqui. Quando o hóspede o apresenta, marca-o como usado e escreve o n.º nas notas da reserva no HOST.</p>
+</div>
+
+<% if (msg) { %><div class="flash"><%= msg %></div><% } %>
+
+<form method="GET" class="row-form search">
+  <input name="q" value="<%= q || '' %>" placeholder="Código do voucher, comprador, hotel ou reserva" size="40" autofocus>
+  <button type="submit">Procurar / validar</button>
+</form>
+
+<% if (check) { %>
+  <% if (check.notFound) { %>
+    <div class="card check bad"><strong>❌ <%= check.code %></strong> não está na folha de controlo. Não confirmar a reserva sem validar com a Constança ou a Patrícia.</div>
+  <% } else { const v = check; %>
+    <div class="card check <%= v.eff === 'emitido' ? 'good' : 'bad' %>">
+      <div class="row-between">
+        <h2><%= v.eff === 'emitido' ? '✅' : '⚠️' %> <%= v.code %></h2>
+        <span class="badge <%= v.eff === 'emitido' ? 'badge-clean' : 'badge-dirty' %>"><%= LABELS.voucherStatus[v.eff] %></span>
+      </div>
+      <p><%= LABELS.voucherKind[v.kind] %><%= v.service ? ' · ' + v.service : '' %><%= v.value ? ' · ' + v.value.toFixed(2) + ' €' : '' %></p>
+      <p class="small muted">
+        <%= v.counterpart ? v.counterpart + ' · ' : '' %>emitido <%= ptDate(v.issued) %> · válido até <%= v.valid_until ? ptDate(v.valid_until) : '—' %>
+        <%= v.doc_ref ? ' · doc. ' + v.doc_ref : '' %><%= v.authorized_by ? ' · autorizado por ' + v.authorized_by : '' %>
+      </p>
+      <% if (v.status === 'usado') { %><p>Usado a <%= v.used_at %> · reserva <%= v.used_ref || '—' %> · <%= v.used_by || '' %></p><% } %>
+      <% if (v.notes) { %><p class="small">📝 <%= v.notes %></p><% } %>
+      <% if (v.status === 'emitido') { %>
+        <form method="POST" action="/rececao/vouchers/<%= v.id %>/usar" class="row-form">
+          <input name="used_ref" placeholder="Reserva HOST" size="10" required>
+          <input name="used_by" placeholder="Inicial" size="5">
+          <% if (v.eff === 'caducado') { %>
+            <label class="small"><input type="checkbox" name="override" value="1" required> Exceção aprovada por</label>
+            <input name="override_by" placeholder="João / Martina / Patrícia" size="14" required>
+          <% } %>
+          <button type="submit">🎟️ Voucher presente — marcar usado</button>
+        </form>
+        <% if (v.kind === 'unica') { %><p class="small muted">Finalidade única: a estadia não volta a ser faturada; os extras faturam-se normalmente.</p><% } %>
+        <% if (v.kind === 'multipla') { %><p class="small muted">Valor (finalidade múltipla): fatura-se o consumido e desconta-se o voucher como pagamento.</p><% } %>
+      <% } else { %>
+        <form method="POST" action="/rececao/vouchers/<%= v.id %>/estado" class="inline">
+          <input type="hidden" name="status" value="emitido"><button class="link" onclick="return confirm('Repor como emitido (não usado)?')">repor como emitido</button>
+        </form>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>
+
+<details class="add-box card">
+  <summary>+ Registar voucher / permuta / cortesia</summary>
+  <form method="POST" action="/rececao/vouchers" class="stack-form">
+    <div class="row-form">
+      <label>Código <input name="code" placeholder="ex. OFGV2026001" required></label>
+      <label>Tipo <select name="kind"><% kinds.forEach(k => { %><option value="<%= k %>"><%= LABELS.voucherKind[k] %></option><% }); %></select></label>
+    </div>
+    <div class="row-form">
+      <label>Comprador / contraparte <input name="counterpart" size="22"></label>
+      <label>Serviço <input name="service" placeholder="2 noites p/ 2 c/ pequeno-almoço" size="28"></label>
+      <label>Valor € <input type="number" step="0.01" name="value" style="width:7rem"></label>
+    </div>
+    <div class="row-form">
+      <label>Emissão <input type="date" name="issued" value="<%= today %>"></label>
+      <label>Validade <input type="date" name="valid_until"></label>
+      <label>Doc. HOST <input name="doc_ref" size="10"></label>
+      <label>Autorizado por <input name="authorized_by" size="10"></label>
+    </div>
+    <input name="notes" placeholder="Notas (ex. permuta: voucher recebido do outro hotel)">
+    <button type="submit">Registar</button>
+    <p class="muted small">Cortesias só com aprovação do João ou da Martina.</p>
+  </form>
+</details>
+
+<div class="filters">
+  <a href="?f=ativos" class="<%= filter==='ativos'?'active':'' %>">Por usar</a>
+  <a href="?f=usados" class="<%= filter==='usados'?'active':'' %>">Usados</a>
+  <a href="?f=todos" class="<%= filter==='todos'?'active':'' %>">Todos</a>
+</div>
+<% if (!list.length) { %><p class="muted">Nada aqui.</p><% } else { %>
+<table class="tasks">
+  <thead><tr><th>Código</th><th>Tipo</th><th>Serviço / valor</th><th>Validade</th><th>Estado</th></tr></thead>
+  <tbody>
+    <% list.forEach(v => { %>
+      <tr>
+        <td><a href="?q=<%= encodeURIComponent(v.code) %>"><strong><%= v.code %></strong></a><div class="small muted"><%= v.counterpart || '' %></div></td>
+        <td class="small"><%= LABELS.voucherKind[v.kind] %></td>
+        <td class="small"><%= v.service || '' %><%= v.value ? ' · ' + v.value.toFixed(2) + ' €' : '' %></td>
+        <td class="small"><%= v.valid_until ? ptDate(v.valid_until) : '—' %></td>
+        <td><span class="badge <%= v.eff === 'emitido' ? 'badge-clean' : v.eff === 'usado' ? 'badge-out_of_service' : 'badge-dirty' %>"><%= LABELS.voucherStatus[v.eff] %></span>
+          <% if (v.used_ref) { %><div class="small muted">res. <%= v.used_ref %></div><% } %></td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>
